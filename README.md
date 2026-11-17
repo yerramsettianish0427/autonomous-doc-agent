@@ -1,14 +1,12 @@
 # Autonomous Documentation Agent
 
-An AI agent that reads a Python project, parses every module with AST analysis, and writes markdown documentation for each file — without any manual input. Also includes a GitHub Action that runs automatically on PRs and posts the generated docs as a comment.
+An agent that reads a Python project, parses each module with Python's `ast`, and has Claude write a markdown doc for each file plus an index README. There's also a GitHub Action that runs it on the changed files in a PR and posts the docs as a comment.
 
-Built with Python, the Anthropic tool use API, and Pydantic.
-
----
+Built with Python, Anthropic tool use, and Pydantic.
 
 ## How it works
 
----
+`agent.py` gives Claude four tools: `list_python_files`, `read_file`, `parse_python` (AST summary of functions, classes and docstrings, validated with Pydantic) and `write_doc`. Claude calls them in a loop until every file is documented, capped at 25 turns. At the end it prints the token count and an estimated cost.
 
 ## GitHub Action
 
@@ -17,9 +15,7 @@ The workflow in `.github/workflows/auto-doc.yml` triggers on any PR that changes
 2. Runs the agent on just those files
 3. Posts the generated docs as a collapsible comment on the PR
 
-To enable it: add your `ANTHROPIC_API_KEY` to the repo under **Settings → Secrets → Actions**.
-
----
+To enable it, add your `ANTHROPIC_API_KEY` under Settings > Secrets > Actions.
 
 ## Setup
 
@@ -45,8 +41,6 @@ python agent.py ./sample_project ./generated_docs
 ```bash
 python agent.py /path/to/project ./output_docs
 ```
-
----
 
 ## Example output
 
@@ -77,18 +71,11 @@ Returns count, mean, median, stdev, min, max over record values.
 Min-max normalize values to [0, 1]. Returns a new list.
 ```
 
----
-
-## Files
----
-
 ## Stack
 
-- **LLM + tool use** — Anthropic Claude 3.5 Haiku
-- **Structured validation** — Pydantic v2
-- **AST parsing** — Python `ast` module
-- **CI** — GitHub Actions
+- Claude Haiku 5.5 with tool use
+- Pydantic v2 for the parsed structure
+- Python `ast` for parsing
+- GitHub Actions
 
----
-
-Built by Anish R. Yerramsetti — Data Engineering + Mathematics @ Texas A&M
+Built by Anish R. Yerramsetti, Data Engineering and Mathematics, Texas A&M
