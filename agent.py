@@ -215,8 +215,8 @@ def run_agent(project_dir, output_dir="./generated_docs"):
         iteration += 1
 
         response = client.messages.create(
-            model="claude-3-5-haiku-20241022",
-            max_tokens=4096,
+            model="claude-haiku-5-5",
+            max_tokens=16000,  # thinking counts against this, and write_doc inputs are whole files
             system=SYSTEM,
             tools=TOOLS,
             messages=messages
@@ -231,7 +231,7 @@ def run_agent(project_dir, output_dir="./generated_docs"):
 
         if response.stop_reason == "end_turn":
             for block in response.content:
-                if hasattr(block, "text"):
+                if block.type == "text":
                     print(f"\nagent finished:\n{block.text}")
             break
 
@@ -268,8 +268,8 @@ def run_agent(project_dir, output_dir="./generated_docs"):
             messages.append({"role": "user", "content": results})
 
     elapsed = round(time.time() - t_start, 1)
-    # haiku pricing: $0.80/M input, $4/M output
-    cost = round((total_in / 1e6) * 0.80 + (total_out / 1e6) * 4.0, 4)
+    # haiku 5.5 pricing (prompts under 100K tokens): $0.10/M input, $0.50/M output
+    cost = round((total_in / 1e6) * 0.10 + (total_out / 1e6) * 0.50, 4)
 
     print(f"\ndone in {elapsed}s")
     print(f"docs written: {docs_written} | tool calls: {tool_calls}")
